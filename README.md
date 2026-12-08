@@ -51,8 +51,10 @@ Each run saves a JSON summary in `reports/`.
 
 ## Notes
 
-The latency limits in `src/config/thresholds.ts` are a first guess.
-Run the load test once and adjust them to what you actually see.
+The latency limits in `src/config/thresholds.ts` come from a load test on 8 December 2026, with some headroom.
+If you test from another location or change the site a lot, run the load test again and adjust them.
+
+On a Mac, put `caffeinate -i` in front of long runs and keep the lid open. If the machine sleeps, the results are useless.
 
 One thing I noticed: a signed-out vote with a bad body returns 400.
 The API doc says the sign-in check comes first, so it should be 401.

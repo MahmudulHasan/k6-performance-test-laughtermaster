@@ -12,7 +12,7 @@ export * from './_workload.ts';
 
 export const options: Options = {
   scenarios: smokeScenarios(),
-  // Smoke = functional gate: every check must pass. Latency budgets are relaxed (2x) because
+  // Smoke = functional gate: every check must pass. Latency budgets are relaxed (3x) because
   // a handful of samples, often hitting cold serverless functions, makes p95/p99 meaningless.
   thresholds: { ...baseThresholds({ strict: false }), checks: ['rate==1.0'] },
   summaryTrendStats: ['avg', 'min', 'med', 'p(90)', 'p(95)', 'p(99)', 'max'],
