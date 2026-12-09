@@ -1,0 +1,93 @@
+name: k6 performance tests
+
+on:
+  # Every push runs the smoke test (about a minute, very little load).
+  push:
+  # Heavier profiles only run when started by hand from the Actions tab.
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Test profile
+        type: choice
+        options: [smoke, load, stress, spike, soak, breakpoint]
+        default: smoke
+      base_url:
+        description: Target URL (empty = production)
+        type: string
+        default: ''
+      base_rate:
+        description: Iterations per second at 1x load
+        type: string
+        default: '5'
+      duration_scale:
+        description: Multiplies every stage duration (e.g. 0.1 for a quick try)
+        type: string
+        default: '1'
+      confirm_prod:
+        description: Allow non-smoke profiles against production
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # One manual run at a time (never two load tests at once); newer pushes cancel older smoke runs.
+  group: k6-${{ github.event_name == 'workflow_dispatch' && 'manual' || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
+env:
+  PROFILE: ${{ inputs.profile || 'smoke' }}
+
+jobs:
+  k6:
+    name: k6 ${{ inputs.profile || 'smoke' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.profile == 'soak' && 360 || 60 }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: 2.4.0
+
+      - name: Run k6 ${{ env.PROFILE }} test
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+          BASE_RATE: ${{ inputs.base_rate }}
+          DURATION_SCALE: ${{ inputs.duration_scale }}
+          CONFIRM_PROD: ${{ inputs.confirm_prod && 'true' || 'false' }}
+          K6_NO_USAGE_REPORT: 'true'
+          K6_WEB_DASHBOARD: 'true'
+          K6_WEB_DASHBOARD_EXPORT: reports/${{ env.PROFILE }}-dashboard.html
+        run: npm run "test:$PROFILE"
+
+      - name: Write job summary
+        if: ${{ !cancelled() }}
+        run: node scripts/ci-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build Allure report
+        if: ${{ !cancelled() && hashFiles('allure-results/*-result.json') != '' }}
+        run: npm run report
+
+      - name: Upload reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: k6-${{ env.PROFILE }}-${{ github.run_id }}
+          path: |
+            allure-report/
+            reports/
+          if-no-files-found: ignore
+          retention-days: 14
