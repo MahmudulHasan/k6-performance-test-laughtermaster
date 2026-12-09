@@ -7,17 +7,21 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "npm run typecheck",
-    "test:smoke": "./bin/k6 run src/tests/smoke.test.ts",
-    "test:load": "./bin/k6 run src/tests/load.test.ts",
-    "test:stress": "./bin/k6 run src/tests/stress.test.ts",
-    "test:spike": "./bin/k6 run src/tests/spike.test.ts",
-    "test:soak": "./bin/k6 run src/tests/soak.test.ts",
-    "test:breakpoint": "./bin/k6 run src/tests/breakpoint.test.ts",
-    "test:smoke:dashboard": "K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=reports/smoke-dashboard.html ./bin/k6 run src/tests/smoke.test.ts",
-    "test:load:dashboard": "K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=reports/load-dashboard.html ./bin/k6 run src/tests/load.test.ts"
+    "test:smoke": "npm run allure:clean && ./bin/k6 run src/tests/smoke.test.ts",
+    "test:load": "npm run allure:clean && ./bin/k6 run src/tests/load.test.ts",
+    "test:stress": "npm run allure:clean && ./bin/k6 run src/tests/stress.test.ts",
+    "test:spike": "npm run allure:clean && ./bin/k6 run src/tests/spike.test.ts",
+    "test:soak": "npm run allure:clean && ./bin/k6 run src/tests/soak.test.ts",
+    "test:breakpoint": "npm run allure:clean && ./bin/k6 run src/tests/breakpoint.test.ts",
+    "test:smoke:dashboard": "npm run allure:clean && K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=reports/smoke-dashboard.html ./bin/k6 run src/tests/smoke.test.ts",
+    "test:load:dashboard": "npm run allure:clean && K6_WEB_DASHBOARD=true K6_WEB_DASHBOARD_EXPORT=reports/load-dashboard.html ./bin/k6 run src/tests/load.test.ts",
+    "allure:clean": "rm -rf allure-results && mkdir -p allure-results",
+    "report": "allure generate allure-results --clean",
+    "report:open": "allure open allure-report"
   },
   "devDependencies": {
     "@types/k6": "^2.4.1",
+    "allure": "3.33.0",
     "typescript": "^5.9.3"
   }
 }

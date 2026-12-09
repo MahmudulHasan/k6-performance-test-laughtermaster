@@ -3,3 +3,6 @@ reports/*
 !reports/.gitkeep
 .env
 bin/
+allure-results/
+allure-report/
+allure-history/

@@ -1,0 +1,5 @@
+{
+  "name": "LaughterMaster performance",
+  "output": "./allure-report",
+  "historyPath": "./allure-history/history.jsonl"
+}
