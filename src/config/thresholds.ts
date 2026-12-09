@@ -3,7 +3,7 @@ import { ENDPOINT } from '../lib/endpoints.ts';
 
 type Thresholds = NonNullable<Options['thresholds']>;
 
-/** Relaxed profiles (smoke, stress, spike, breakpoint) allow this multiple of the p95 budget. */
+/** Relaxed profiles (smoke, stress, spike, breakpoint) allow this multiple of the p95 budgets. */
 const RELAXED_FACTOR = 3;
 
 /**
@@ -33,10 +33,10 @@ export function baseThresholds({ strict = true }: { strict?: boolean } = {}): Th
       { threshold: strict ? 'rate<0.01' : 'rate<0.05', abortOnFail: true, delayAbortEval: '1m' },
     ],
     checks: [strict ? 'rate>0.99' : 'rate>0.95'],
-    http_req_duration: [strict ? 'p(95)<1100' : 'p(95)<2000'],
+    http_req_duration: [`p(95)<${strict ? 1100 : 1100 * RELAXED_FACTOR}`],
     // Custom metrics (see lib/metrics.ts)
     api_contract_errors: ['rate<0.01'],
-    feed_pagination_duration: [strict ? 'p(95)<1200' : 'p(95)<3000'],
+    feed_pagination_duration: [`p(95)<${strict ? 1200 : 1200 * RELAXED_FACTOR}`],
   };
 
   for (const [name, budget] of Object.entries(LATENCY_BUDGET)) {

@@ -49,6 +49,21 @@ Other options you might want:
 
 Each run saves a JSON summary in `reports/`.
 
+## Allure report
+
+Every test run also writes Allure results to `allure-results/`. To turn them into a report and open it:
+
+```bash
+npm run report
+npm run report:open
+```
+
+You'll see each threshold and each check as a test, plus a "Run summary" with a latency table per endpoint.
+The `test:*` scripts clear `allure-results/` first, so the report always shows the latest run.
+Trends across runs are kept in `allure-history/`.
+
+Allure 3 runs on Node, so you don't need Java.
+
 ## Notes
 
 The latency limits in `src/config/thresholds.ts` come from a load test on 8 December 2026, with some headroom.
