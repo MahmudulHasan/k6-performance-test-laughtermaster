@@ -6,7 +6,7 @@ They cover the endpoints in the [API doc](https://github.com/MahmudulHasan/Laugh
 ## Getting started
 
 You need [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) (v1 or newer, since it runs TypeScript directly).
-The npm scripts call `./bin/k6`. If you installed k6 globally, change them to plain `k6`.
+The npm scripts use `./bin/k6` if it's there, and the `k6` on your PATH otherwise.
 
 ```bash
 npm install
@@ -63,6 +63,14 @@ The `test:*` scripts clear `allure-results/` first, so the report always shows t
 Trends across runs are kept in `allure-history/`.
 
 Allure 3 runs on Node, so you don't need Java.
+
+## CI
+
+GitHub Actions runs the smoke test on every push (`.github/workflows/k6.yml`).
+The run page shows a short results table, and the Allure report and k6 dashboard can be downloaded as artifacts.
+
+For a bigger test, open the Actions tab, pick "k6 performance tests", click "Run workflow" and choose a profile.
+Tick "Allow non-smoke profiles against production" only when you mean it.
 
 ## Notes
 

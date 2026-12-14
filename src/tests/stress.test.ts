@@ -1,5 +1,5 @@
 /**
- * Stress test: steps up to 4x normal traffic.
+ * Stress test: climbs to 5x normal traffic.
  * Answers: how does latency/error rate degrade above normal load, and does it recover?
  *   k6 run src/tests/stress.test.ts
  */

@@ -81,6 +81,7 @@ export const STRESS_STAGES: Stage[] = [
   { load: 2, duration: '5m' },
   { load: 3, duration: '5m' },
   { load: 4, duration: '5m' },
+  { load: 5, duration: '5m' },
   { load: 0, duration: '2m' },
 ];
 
